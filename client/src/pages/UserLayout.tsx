@@ -1,17 +1,20 @@
 import { Outlet } from "react-router-dom";
 import Sidebar from "../components/Sidebar.tsx";
-import Navbar from "../components/Navbar.tsx";;
+import Navbar from "../components/Navbar.tsx";
 
-function UserLayout(){
+function UserLayout() {
   return (
     <main className="flex h-screen w-full bg-slate-50/60 font-sans">
-     <Sidebar />
+      <Sidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Navbar />
-        <Outlet/>
+
+        <div className="flex-1 overflow-y-auto">
+          <Outlet />
+        </div>
       </div>
     </main>
-  )
-};
+  );
+}
 
 export default UserLayout;

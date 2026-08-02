@@ -25,7 +25,7 @@ const steps = [
 
 function HowItWorks() {
   return (
-    <section className="bg-slate-50 border-y border-violet-100">
+    <section id="how-it-works" className="bg-slate-50 border-y border-violet-100">
       <div className="max-w-7xl mx-auto px-6 py-20">
         {/* Header */}
         <div className="text-center mb-14">

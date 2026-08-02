@@ -42,7 +42,7 @@ const items = [
 
 function Features() {
   return (
-    <section className="bg-violet-50/40 border-y border-violet-100 py-20">
+    <section id="features" className="bg-violet-50/40 border-y border-violet-100 py-20">
       <div className="max-w-7xl mx-auto px-6">
         {/* Heading */}
         <div className="text-center max-w-2xl mx-auto">
