@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Search, MessageSquare, Star } from "lucide-react";
 
-const tabs = ["All", "Chats", "Documents"];
-
 const conversations = [
   {
     title: "How does React reconciliation work?",
@@ -74,23 +72,6 @@ export default function History() {
             className="pl-9 pr-4 py-2 w-56 rounded-lg border border-gray-200 bg-white text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition"
           />
         </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-gray-100 mb-6">
-        {tabs.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition ${
-              activeTab === tab
-                ? "bg-white text-gray-900 shadow-sm"
-                : "text-gray-500 hover:text-gray-700"
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
       </div>
 
       {/* List */}

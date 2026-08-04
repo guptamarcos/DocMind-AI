@@ -6,7 +6,7 @@ function Navbar() {
   const [show, setShow] = useState(false);
 
   return (
-    <header className="flex items-center justify-between border-b border-slate-100 bg-white px-6 py-2 md:justify-end">
+    <header className="flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4 md:justify-end">
       <div className="flex items-center gap-4">
         {/* Search */}
         <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-400 sm:flex sm:w-72">

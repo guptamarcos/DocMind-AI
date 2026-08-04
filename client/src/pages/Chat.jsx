@@ -1,14 +1,16 @@
 import { useState } from "react";
 import {
-  MessageCircle,
-  Plus,
-  List,
+  Send,
+  Paperclip,
   FileText,
   HelpCircle,
   ListChecks,
-  Sparkles,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
+import { UploadPdf } from "../api/PdfApi.js";
+import { CreateChat } from "../api/ChatApi.js";
 
 const suggestions = [
   { label: "Summarize this PDF", icon: FileText },
@@ -17,56 +19,153 @@ const suggestions = [
 ];
 
 export default function ChatPage() {
-  const [activeChat, setActiveChat] = useState("How does React reconcili...");
+  const [message, setMessage] = useState("");
+  const [selectedPdf, setSelectedPdf] = useState(null);
+  
+  const [pdfId, setPdfId] = useState(null);
+
+  const [isUploading, setIsUploading] = useState(false);
+
+  const navigate = useNavigate();
+
+  async function handlePdfUpload(file) {
+    if (!file) return;
+
+    setSelectedPdf(file);
+    setIsUploading(true);
+
+    const formData = new FormData();
+    formData.append("pdf", file);
+
+    try {
+      const res = await UploadPdf(formData);
+      setPdfId(res?.data?.data?.pdfId);
+    } catch (err) {
+      setSelectedPdf(null);
+      toast.error(err?.response?.data?.message || "Failed to upload PDF.");
+    } finally {
+      setIsUploading(false);
+    }
+  }
+
+  async function handleSend() {
+    if (message.trim() === "") {
+      toast.error("Please enter a question about your PDF.");
+      return;
+    }
+
+    try {
+      const res = await CreateChat({chatId: null, message, pdfId});
+      const chatId = res?.data?.data?.chatId;
+      navigate(`/docmind-ai/chats/${chatId}`);
+    } catch (err) {
+      setSelectedPdf(null);
+      toast.error(err?.response?.data?.message || "Failed to upload PDF.");
+    }
+    
+  }
 
   return (
-    <main className="h-screen flex-1 flex flex-col items-center justify-center px-6 overflow-y-auto">
-      <div className="max-w-md w-full flex flex-col items-center text-center">
-        {/* Illustration */}
-        <div className="relative w-40 h-32 mb-8">
-          <Sparkles className="absolute -top-1 left-4 w-4 h-4 text-violet-300" />
-          <Sparkles className="absolute top-3 right-2 w-5 h-5 text-violet-300" />
-          <Sparkles className="absolute top-14 right-0 w-3 h-3 text-violet-200" />
+    <main className="h-screen bg-gray-50 flex flex-col">
+      <div className="flex-1 flex items-center justify-center px-6 overflow-y-auto">
+        <div className="max-w-2xl w-full flex flex-col items-center text-center">
+          <h1 className="text-3xl font-semibold text-gray-900 mb-2">
+            Chat with your PDFs
+          </h1>
 
-          <div className="absolute left-3 top-4 w-28 h-24 bg-violet-200 rounded-2xl rounded-bl-sm" />
-          <div className="absolute right-0 bottom-0 w-24 h-20 bg-white border border-violet-100 rounded-2xl rounded-br-sm shadow-sm flex items-center justify-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
-            <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
-            <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+          <p className="text-sm text-gray-500 mb-8 leading-relaxed">
+            Upload a PDF and ask questions to instantly get summaries,
+            explanations, and insights.
+          </p>
+
+          <div className="w-full rounded-2xl border border-gray-200 bg-white shadow-sm p-4 mb-8">
+            {selectedPdf && (
+              <div className="mb-3 flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-red-500" />
+                  <div>
+                    <p className="text-sm font-medium">{selectedPdf.name}</p>
+                    <p className="text-xs text-gray-500">
+                      {(selectedPdf.size / 1024 / 1024).toFixed(2)} MB
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => {
+                    if (isUploading) return;
+
+                    setSelectedPdf(null);
+                  }}
+                  className="text-gray-400 hover:text-red-500 cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
+            <textarea
+              rows={2}
+              value={message}
+              placeholder="Ask anything about your PDF..."
+              onChange={(e) => setMessage(e.target.value)}
+              className="w-full resize-none outline-none text-sm placeholder:text-gray-400"
+            />
+
+            <div className="flex items-center justify-between mt-4">
+              <label
+                className={`flex items-center gap-2 rounded-lg px-3 py-2 ${
+                  selectedPdf
+                    ? "opacity-50 cursor-not-allowed"
+                    : "cursor-pointer hover:bg-gray-100"
+                }`}
+              >
+                <Paperclip className="w-4 h-4 text-gray-500" />
+                <span className="text-sm text-gray-600">
+                  {isUploading ? "Uploading..." : "Upload PDF"}
+                </span>
+
+                <input
+                  type="file"
+                  accept=".pdf"
+                  className="hidden"
+                  disabled={!!selectedPdf || isUploading}
+                  onChange={(e) => handlePdfUpload(e.target.files[0])}
+                />
+              </label>
+
+              <button
+                className={`flex items-center gap-2 rounded-lg px-5 py-2 text-white transition ${
+                  isUploading
+                    ? "bg-violet-400 cursor-not-allowed"
+                    : "bg-violet-600 hover:bg-violet-700 cursor-pointer"
+                }`}
+                onClick={handleSend}
+                disabled={isUploading}
+              >
+                <Send className="w-4 h-4" />
+                {isUploading ? "Uploading..." : "Send"}
+              </button>
+            </div>
           </div>
-        </div>
 
-        <h1 className="text-2xl font-semibold text-gray-900 mb-2">
-          Start a conversation
-        </h1>
-        <p className="text-sm text-gray-500 leading-relaxed mb-6">
-          Select a chat from the list or start a new conversation to get answers
-          from your PDFs.
-        </p>
+          <div className="flex w-full items-center gap-3 mb-6">
+            <span className="h-px flex-1 bg-gray-200" />
+            <span className="text-xs text-gray-400">Try asking</span>
+            <span className="h-px flex-1 bg-gray-200" />
+          </div>
 
-        <button className="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-sm font-medium hover:from-violet-700 hover:to-indigo-700 transition mb-8">
-          <MessageCircle className="w-4 h-4" />
-          New Chat
-        </button>
-
-        <div className="w-full flex items-center gap-3 mb-6">
-          <span className="flex-1 h-px bg-gray-200" />
-          <span className="text-xs text-gray-400 whitespace-nowrap">
-            Try asking something like
-          </span>
-          <span className="flex-1 h-px bg-gray-200" />
-        </div>
-
-        <div className="w-full flex flex-col sm:flex-row gap-3">
-          {suggestions.map(({ label, icon: Icon }) => (
-            <button
-              key={label}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-gray-200 bg-white text-sm text-gray-600 hover:border-violet-300 hover:text-violet-600 transition"
-            >
-              <Icon className="w-4 h-4" />
-              {label}
-            </button>
-          ))}
+          <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-3">
+            {suggestions.map(({ label, icon: Icon }) => (
+              <button
+                key={label}
+                className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-600 transition hover:border-violet-500 hover:text-violet-600 hover:shadow-sm"
+              >
+                <Icon className="w-4 h-4" />
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </main>

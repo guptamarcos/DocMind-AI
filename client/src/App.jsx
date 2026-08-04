@@ -1,5 +1,19 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import { Chat, Dashboard, History, Home, Login, MyPdf, NotFound, Profile, Signup, Starred, UserLayout,
+import { ToastContainer } from "react-toastify";
+
+import {
+  Chat,
+  ConversationPage,
+  Dashboard,
+  History,
+  Home,
+  Login,
+  MyPdf,
+  NotFound,
+  Profile,
+  Signup,
+  Starred,
+  UserLayout,
 } from "./pages/Index.jsx";
 
 function App() {
@@ -21,10 +35,13 @@ function App() {
           <Route path="history" element={<History />} />
           <Route path="starred" element={<Starred />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="chats/:chatId" element={<ConversationPage />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <ToastContainer position="top-right" autoClose={3000} pauseOnHover closeOnClick theme="light"
+      />
     </>
   );
 }

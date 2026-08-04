@@ -41,6 +41,10 @@ const pdfSchema = new mongoose.Schema(
       enum: ["uploading", "processing", "ready", "failed"],
       default: "uploading",
     },
+    starred: {
+      type: Boolean,
+      default: false,
+    },
   },
 
   { timestamps: true },

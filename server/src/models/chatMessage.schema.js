@@ -19,12 +19,6 @@ const chatMessageSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
-    pdfIds: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Pdf",
-      },
-    ],
   },
   { timestamps: true },
 );

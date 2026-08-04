@@ -1,4 +1,5 @@
 import Chat from "./Chat.jsx";
+import ConversationPage from "./ConversationPage.jsx";
 import Dashboard from "./Dashboard.jsx";
 import History from "./History.jsx";
 import Home from "./Home.jsx";
@@ -12,5 +13,5 @@ import UserLayout from "./UserLayout.jsx";
 
 
 export {
-  Chat, Dashboard, History,Home, Login, MyPdf,NotFound, Profile,Signup, Starred, UserLayout
+  Chat, ConversationPage, Dashboard, History,Home, Login, MyPdf,NotFound, Profile,Signup, Starred, UserLayout
 }

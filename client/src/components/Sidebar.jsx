@@ -12,8 +12,8 @@ import { NavLink } from "react-router-dom";
 
 const nav = [
   { label: "Dashboard", icon: Home, path: "/docmind-ai/dashboard" },
-  { label: "My PDFs", icon: FileText, path: "/docmind-ai/documents" },
   { label: "Chat", icon: MessageCircle, path: "/docmind-ai/chats" },
+  { label: "My PDFs", icon: FileText, path: "/docmind-ai/documents" },
   { label: "History", icon: History, path: "/docmind-ai/history" },
   { label: "Starred", icon: Star, path: "/docmind-ai/starred" },
 ];
@@ -26,17 +26,14 @@ const settings = [
 function Sidebar() {
   return (
     <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-100 bg-white px-4 py-5 md:flex">
-      {/* Logo */}
-      <div className="mb-8 border-b border-slate-100 py-4">
-        <div className="flex items-center justify-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm">
-            <Sparkles size={18} strokeWidth={2.5} />
-          </div>
-
-          <span className="text-2xl font-semibold text-slate-900">
-            DocMind AI
-          </span>
+      <div className="h-18 flex items-center justify-center gap-3 mb-8 border-b border-slate-100">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm">
+          <Sparkles size={18} strokeWidth={2.5} />
         </div>
+
+        <span className="text-2xl font-semibold text-slate-900">
+          DocMind AI
+        </span>
       </div>
 
       {/* Main Navigation */}

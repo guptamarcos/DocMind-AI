@@ -6,7 +6,10 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 
 import connectDb from "./src/config/db.config.js";
-import userRoutes from "./src/routes/auth.routes.js";
+
+import authRoutes from "./src/routes/auth.routes.js";
+import chatRoutes from "./src/routes/chat.routes.js";
+import pdfRoutes from "./src/routes/pdf.routes.js";
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -22,7 +25,7 @@ connectDb()
   .then((res) => {
     console.log("Database connected successfully");
     app.listen(port, () => {
-      console.log("Server is listing on the port 8080");
+      console.log(`Server is listing on the port ${port}`);
     });
   })
   .catch((err) => {
@@ -32,9 +35,24 @@ connectDb()
 
 
 // ROUTES REDIRECTING 
-app.use("/api/v1/auth", userRoutes);
+// app.use("/api/v1/user", userRoutes);
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/chats", chatRoutes);
+app.use("/api/v1/pdfs", pdfRoutes);
+
 
 
 app.get("/", (req, res) => {
   return res.json("This is the home route");
+});
+
+app.use((err, req, res, next) => {
+  console.error("Error Name:", err.name);
+  console.error("Error Message:", err.message);
+  console.error("Full Error:", err);
+
+  return res.status(err.status || 500).json({
+    success: false,
+    message: err.message,
+  });
 });

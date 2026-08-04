@@ -6,7 +6,7 @@ const chatSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: "New Chat",
-      maxlength: [100, "Title cannot exceed 100 characters"],
+      maxlength: [500, "Title cannot exceed 500 characters"],
     },
 
     userId: {
@@ -14,10 +14,18 @@ const chatSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    pdfId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Pdf",
+    },
+    starred: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 const Chat = mongoose.model("Chat", chatSchema);
