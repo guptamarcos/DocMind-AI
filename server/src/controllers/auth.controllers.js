@@ -15,17 +15,12 @@ const clearCookieOptions = {
   samesite: process.env.PRODUCTION_ENV === "production"? "none": "lax",
 }
 
-async function getUser(req, res) {
-  return {
-    success: true,
-    data: req.user
-  };
-}
 
 async function register(req, res) {
   const result = await authService.register(req.body);
-  const { success, message } = result;
-
+  const { token, success, message } = result;
+  
+  res.cookie("token",token,cookieOptions);
   return res.status(201).json({
     success,
     message,
@@ -51,4 +46,4 @@ async function logout(req, res) {
   })
 }
 
-export { getUser, register, login, logout };
+export { register, login, logout };

@@ -7,6 +7,10 @@ const pdfSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    pages: {
+      type: Number,
+      required: true,
+    },
     url: {
       type: String,
       required: true,

@@ -38,7 +38,7 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: "",
     trim: true,
-    maxLength: [250, "Bio cannot exceed 200 characters"],
+    maxLength: [500, "Bio cannot exceed 500 characters"],
   },
 
   profileImage: {

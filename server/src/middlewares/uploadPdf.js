@@ -19,7 +19,7 @@ const fileFilter = (req, file, cb) => {
   cb(null, true);
 };
 
-const upload = multer({
+const uploadPdf = multer({
   storage,
   limits: {
     fileSize: 50 * 1024 * 1024, 
@@ -27,4 +27,4 @@ const upload = multer({
   fileFilter,
 });
 
-export default upload;
+export default uploadPdf;

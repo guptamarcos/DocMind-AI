@@ -74,4 +74,50 @@ async function getChatMessages(chatId, user) {
   };
 }
 
-export { createChat, getChatMessages };
+async function getChats(userId) {
+  const chats = await Chat.find({ userId: userId }).sort({starred: -1, createdAt: -1 });
+
+  return {
+    success: true,
+    data: chats,
+  };
+}
+
+async function toggleStar(chatId) {
+  if (!chatId) {
+    throw new ExpressError(400, "Invalid chat Id");
+  }
+
+  const currChat = await Chat.findById(chatId);
+
+  if (!currChat) {
+    throw new ExpressError(404, "Chat not found");
+  }
+
+  currChat.starred = !currChat.starred;
+  currChat.save();
+
+  return {
+    success: true,
+    message: "Chat updated successfully",
+  };
+}
+
+async function getStarredChat(userId){
+  const starredChats = await Chat.find({starred: true}).sort({createdAt:-1})
+  return {
+    success: true,
+    data: starredChats
+  }
+}
+
+async function recentChats(userId){
+  const chats = await Chat.find().sort({createdAt:-1}).limit(3);
+
+  return {
+    success: true,
+    data: chats
+  }
+}
+
+export { createChat, getChatMessages, getChats, toggleStar,getStarredChat,recentChats };

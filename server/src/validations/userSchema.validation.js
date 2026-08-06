@@ -26,7 +26,7 @@ const userSchema = z.object({
   bio: z
     .string()
     .trim()
-    .max(250, "Bio cannot exceed 250 characters")
+    .max(500, "Bio cannot exceed 500 characters")
     .optional(),
 
   profileImage: z
@@ -49,10 +49,8 @@ export const loginSchema = userSchema.pick({
   password: true,
 });
 
-
-export const updateProfileSchema = userSchema.pick({
+export const profileSchema = userSchema.pick({
   username: true,
   bio: true,
-  profileImage: true,
 });
 
