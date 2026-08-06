@@ -1,20 +1,23 @@
 import { createContext, useState, useEffect } from "react";
 
-import { GetUser } from "../api/AuthApi.js";
+import { GetUser } from "../api/UserApi.js";
 import Loader from "../components/Loader.jsx";
 
 export const UserContext = createContext();
 
-export function UserContextProvider({ children }) {
+export function UserProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   async function getUser() {
     try {
       const res = await GetUser();
-      console.log(res?.data);
-      setUser(res?.data?.user);
+      setUser(res.data.data);
     } catch (err) {
       console.log(err);
+      setUser(null);
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -23,7 +26,7 @@ export function UserContextProvider({ children }) {
   }, []);
 
   return (
-    <UserContext.Provider value={{ user, getUser }}>
+    <UserContext.Provider value={{ user, getUser, loading }}>
       {children}
     </UserContext.Provider>
   );

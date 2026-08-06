@@ -3,23 +3,19 @@ import { useState, useContext } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "react-toastify";
+import { ClipLoader } from "react-spinners";
 
 import { BackBtn, Label, Logo } from "../components/Auth/Index.jsx";
 import { RegisterSchema } from "../validations/AuthSchema.jsx";
 import { AuthRegister, AuthLogin } from "../api/AuthApi.js";
 import { UserContext } from "../context/UserContext.jsx";
-import Loader from "../components/Loader.jsx";
 
 const inputStyling =
   "h-12 w-full rounded-xl border border-gray-200 pl-12 pr-12 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition-all focus:border-transparent focus:ring-2 focus:ring-violet-500";
 
 function Register() {
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm({
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({
     resolver: zodResolver(RegisterSchema),
     defaultValues: {
       username: "",
@@ -31,22 +27,22 @@ function Register() {
   const [showPassword, setShowPassword] = useState(true);
   const navigate = useNavigate();
   const { getUser } = useContext(UserContext);
-  const [formLoading,setFormLoading] = useState(false);
+  const [formLoading, setFormLoading] = useState(false);
 
   async function onSubmit(data) {
     try {
       setFormLoading(true);
       await AuthRegister(data);
-      await AuthLogin(data)
+      await getUser();
       navigate("/docmind-ai/dashboard");
       reset();
-      getUser();
+      toast.success("User register successfully")
     } catch (err) {
-      console.log(err);
-    } finally{
+      toast.error(err?.response?.data?.message || "Something went wrong");
+    } finally {
       setFormLoading(false);
     }
-  } 
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-6 py-6">
@@ -127,7 +123,7 @@ function Register() {
             type="submit"
             className="mt-2 h-12 w-full rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:from-violet-700 hover:to-indigo-700 hover:shadow-lg cursor-pointer"
           >
-            {formLoading ? <Loader/>: " Create Account "}
+            {formLoading ? <ClipLoader color="#ffffff" size={16} /> : " Create Account "}
           </button>
         </form>
 

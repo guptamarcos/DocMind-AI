@@ -16,7 +16,7 @@ function NotFound() {
 
       <div className="mt-8 flex gap-4">
         <Link
-          to={user ? "/docmind-ai/dashboard" : "/docmind-ai/home"}
+          to={user ? "/docmind-ai/dashboard" : "/docmind-ai"}
           className="px-6 py-3 rounded-lg bg-black text-white hover:opacity-90 transition"
         >
           Go Home

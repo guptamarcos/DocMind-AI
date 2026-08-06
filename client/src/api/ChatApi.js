@@ -7,3 +7,19 @@ export async function CreateChat (data){
 export async function GetAllMessages (chatId){
   return await axiosInstance.get(`/v1/chats/${chatId}/messages`);
 }
+
+export async function GetAllChats (){
+  return await axiosInstance.get("/v1/chats");
+}
+
+export async function GetStarredChat() {
+  return await axiosInstance.get("/v1/chats/star");
+}
+
+export async function ToggleStar(chatId) {
+  return await axiosInstance.patch(`/v1/chats/${chatId}/star`);
+}
+
+export async function GetRecentChats (){
+  return await axiosInstance.get("/v1/chats/recent");
+}

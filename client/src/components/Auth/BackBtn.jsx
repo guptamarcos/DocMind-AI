@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 function BackBtn() {
   return (
     <NavLink
-      to="/docmind-ai/home"
+      to="/docmind-ai"
       className="
         absolute left-6 top-6 inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition-all duration-200
         hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600 hover:shadow-md

@@ -3,12 +3,14 @@ import { useState, useContext } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "react-toastify";
+import { ClipLoader } from "react-spinners";
 
 import { BackBtn, Label, Logo } from "../components/Auth/Index.jsx";
 import { LoginSchema } from "../validations/AuthSchema.jsx";
 import { AuthLogin } from "../api/AuthApi.js";
 import { UserContext } from "../context/UserContext.jsx";
-import Loader from "../components/Loader.jsx";
+
 
 const inputStyling =
   "h-12 w-full rounded-xl border border-gray-200 pl-12 pr-4 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition-all focus:border-transparent focus:ring-2 focus:ring-violet-500";
@@ -29,18 +31,19 @@ function Login() {
 
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
-  const { getUser } = useContext(UserContext);
+  const { user, getUser } = useContext(UserContext);
   const [formLoading, setFormLoading] = useState(false);
 
   async function onSubmit(data) {
     try {
       setFormLoading(true);
       const res = await AuthLogin(data);
-      getUser();
+      await getUser();
       navigate("/docmind-ai/dashboard");
       reset();
+      toast.success("User login successfully")
     } catch (err) {
-      console.log(err);
+      toast.error(err?.response?.data?.message || "Something went wrong");
     } finally {
       setFormLoading(false);
     }
@@ -107,7 +110,7 @@ function Login() {
             type="submit"
             className="h-12 w-full rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:shadow-lg hover:from-violet-700 hover:to-indigo-700"
           >
-            {formLoading ? <Loader/>: "Login"}
+            {formLoading ? <ClipLoader color="#ffffff" size={16} /> : "Login"}
           </button>
         </form>
 

@@ -1,8 +1,5 @@
 import axiosInstance from "./axiosInstance.js";
 
-export async function GetUser() {
-  return await axiosInstance.get("/v1/auth/me");
-}
 
 export async function AuthRegister(data) {
   return await axiosInstance.post("/v1/auth/register", { ...data });

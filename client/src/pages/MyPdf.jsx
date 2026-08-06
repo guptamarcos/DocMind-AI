@@ -1,69 +1,54 @@
-import { useState } from "react";
-import {
-  FileText,
-  Search,
-  Star,
-  MoreVertical,
-  Download,
-} from "lucide-react";
+import { useState, useEffect } from "react";
+import { FileText, Search, Star, MoreVertical, Download } from "lucide-react";
+import { toast } from "react-toastify";
+import { ClipLoader } from "react-spinners";
 
-const initialUploads = [
-  {
-    id: 1,
-    name: "React Handbook.pdf",
-    size: "12.4 MB",
-    pages: 45,
-    uploadedAt: "2 hours ago",
-    starred: true,
-  },
-  {
-    id: 2,
-    name: "System Design.pdf",
-    size: "8.7 MB",
-    pages: 28,
-    uploadedAt: "1 day ago",
-    starred: false,
-  },
-  {
-    id: 3,
-    name: "MongoDB Guide.pdf",
-    size: "15.6 MB",
-    pages: 60,
-    uploadedAt: "2 days ago",
-    starred: false,
-  },
-  {
-    id: 4,
-    name: "AI Notes.pdf",
-    size: "9.3 MB",
-    pages: 35,
-    uploadedAt: "3 days ago",
-    starred: false,
-  },
-];
+import { GetUserPdfs, ToggleStar} from "../api/PdfApi.js";
 
 export default function MyPdf() {
-  const [uploads, setUploads] = useState(initialUploads);
+  const [uploads, setUploads] = useState([]);
   const [search, setSearch] = useState("");
   const [openMenu, setOpenMenu] = useState(null);
+  const [loading, setLoading] = useState(false);
 
-  const toggleStar = (id) => {
-    setUploads((prev) =>
-      prev.map((pdf) =>
-        pdf.id === id
-          ? { ...pdf, starred: !pdf.starred }
-          : pdf
-      )
-    );
-  };
+  async function toggleStar(pdfId) {
+    try {
+      const res = await ToggleStar(pdfId);
+      await getPdfs();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Something went wrong")
+    }
+  }
 
-  const filtered = uploads.filter((pdf) =>
-    pdf.name.toLowerCase().includes(search.toLowerCase())
-  );
+  async function getPdfs() {
+    try {
+      setLoading(true);
+      const res = await GetUserPdfs();
+      setUploads(res?.data?.data);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Something went wrong")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleDownload(){
+    setOpenMenu(null);
+    toast.info("This feature is coming soon");
+    return;
+  }
+
+  useEffect(() => {
+    getPdfs();
+  }, []);
+
+  if (loading) {
+    return <div className="h-full w-full flex items-center justify-center"><ClipLoader />;</div>
+  }
+
 
   return (
     <div className="w-full px-6 py-8">
-      {/* Header */}
 
       <div className="flex items-start justify-between gap-4 mb-6">
         <div>
@@ -89,16 +74,14 @@ export default function MyPdf() {
         </div>
       </div>
 
-      {/* PDF List */}
 
       <div className="rounded-xl border border-gray-200 bg-white divide-y divide-gray-100 overflow-hidden">
-        {filtered.map((pdf) => (
+        {uploads?.map((pdf) => (
+
           <div
-            key={pdf.id}
+            key={pdf?._id}
             className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-gray-50 transition"
           >
-            {/* Left */}
-
             <div className="flex items-center gap-3 min-w-0">
               <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50 text-red-500 shrink-0">
                 <FileText className="w-5 h-5" />
@@ -106,82 +89,68 @@ export default function MyPdf() {
 
               <div className="min-w-0">
                 <p className="text-sm font-medium text-gray-900 truncate">
-                  {pdf.name}
+                  {pdf?.originalName}
                 </p>
 
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
                   <span className="text-xs text-gray-400">
-                    {pdf.size}
+                    {pdf?.size?.formatted}
                   </span>
 
                   <span className="text-gray-300">•</span>
 
                   <span className="text-xs text-gray-400">
-                    {pdf.pages} Pages
+                    {pdf?.pages} Pages
                   </span>
 
                   <span className="text-gray-300">•</span>
 
                   <span className="text-xs text-gray-400">
-                    {pdf.uploadedAt}
+                    {new Date(pdf?.createdAt).toLocaleDateString("en-IN", {
+                      day: "2-digit",
+                      month: "long",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </span>
 
                   <span className="ml-2 inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-600">
-                    Ready
+                    {pdf?.status}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Right */}
-
             <div className="flex items-center gap-1 relative shrink-0">
               <button
-                onClick={() => toggleStar(pdf.id)}
-                className="p-2 rounded-md hover:bg-gray-100 transition"
+                onClick={() => toggleStar(pdf._id)}
+                className="p-2 rounded-md hover:bg-gray-100 transition cursor-pointer"
               >
                 <Star
-                  className={`w-4 h-4 ${
-                    pdf.starred
-                      ? "fill-amber-400 text-amber-400"
-                      : "text-gray-300 hover:text-amber-400"
-                  }`}
+                  className={`w-4 h-4 ${pdf?.starred
+                    ? "fill-amber-400 text-amber-400"
+                    : "text-gray-300 hover:text-amber-400"
+                    }`}
                 />
               </button>
 
               <button
                 onClick={() =>
                   setOpenMenu(
-                    openMenu === pdf.id ? null : pdf.id
+                    openMenu === pdf._id ? null : pdf._id
                   )
                 }
-                className="p-2 rounded-md hover:bg-gray-100 transition"
+                className="p-2 rounded-md hover:bg-gray-100 transition cursor-pointer"
               >
                 <MoreVertical className="w-4 h-4 text-gray-500" />
               </button>
 
-              {openMenu === pdf.id && (
-                <div className="absolute right-0 top-10 w-44 rounded-lg border border-gray-200 bg-white shadow-lg overflow-hidden z-20">
+              {openMenu === pdf._id && (
+                <div className="absolute right-0 top-8 w-44 rounded-lg border border-gray-200 bg-white shadow-lg overflow-hidden z-20">
                   <button
-                    onClick={() => {
-                      toggleStar(pdf.id);
-                      setOpenMenu(null);
-                    }}
-                    className="flex items-center gap-2 w-full px-3 py-2.5 text-sm hover:bg-gray-50 transition"
-                  >
-                    <Star className="w-4 h-4" />
-
-                    {pdf.starred
-                      ? "Remove Star"
-                      : "Add to Star"}
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      console.log("Download:", pdf.name);
-                      setOpenMenu(null);
-                    }}
-                    className="flex items-center gap-2 w-full px-3 py-2.5 text-sm hover:bg-gray-50 transition"
+                    onClick={handleDownload}
+                    className="flex items-center gap-2 w-full px-3 py-2.5 text-sm hover:bg-gray-50 transition cursor-pointer"
                   >
                     <Download className="w-4 h-4" />
                     Download PDF
@@ -192,9 +161,7 @@ export default function MyPdf() {
           </div>
         ))}
 
-        {/* Empty State */}
-
-        {filtered.length === 0 && (
+        {uploads?.length === 0 && (
           <div className="py-14 flex flex-col items-center">
             <FileText className="w-10 h-10 text-gray-300" />
 

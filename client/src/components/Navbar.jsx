@@ -1,9 +1,13 @@
 import { Search, Bell } from "lucide-react";
+import { useState,useContext } from "react";
+import { toast } from "react-toastify";
+
 import DropDown from "./DropDown.jsx";
-import { useState} from "react";
+import { UserContext } from "../context/UserContext.jsx";
 
 function Navbar() {
   const [show, setShow] = useState(false);
+  const {user} = useContext(UserContext);
 
   return (
     <header className="flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4 md:justify-end">
@@ -17,13 +21,13 @@ function Navbar() {
           </kbd>
         </div>
 
-        <button className="relative flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-slate-600">
+        <button onClick={() => toast.info("This feature is coming soon")} className="relative flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 cursor-pointer hover:text-slate-600">
           <Bell size={20} />
           <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-500" />
         </button>
 
         <img
-          src="https://i.pravatar.cc/64?img=47"
+          src={`${import.meta.env.VITE_BACKEND_URL}${user?.profileImage?.url}`}
           alt="Gauri"
           className="h-12 w-12 rounded-full object-cover ring-2 ring-white cursor-pointer"
           onClick={() => setShow((prev) => !prev)}

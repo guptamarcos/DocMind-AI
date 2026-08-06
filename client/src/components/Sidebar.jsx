@@ -1,14 +1,8 @@
 import {
-  Home,
-  FileText,
-  MessageCircle,
-  History,
-  Star,
-  User,
-  Settings,
-  Sparkles,
+  Home, FileText, MessageCircle, History, Star, User, Settings, Sparkles,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { toast } from "react-toastify";
 
 const nav = [
   { label: "Dashboard", icon: Home, path: "/docmind-ai/dashboard" },
@@ -16,11 +10,6 @@ const nav = [
   { label: "My PDFs", icon: FileText, path: "/docmind-ai/documents" },
   { label: "History", icon: History, path: "/docmind-ai/history" },
   { label: "Starred", icon: Star, path: "/docmind-ai/starred" },
-];
-
-const settings = [
-  { label: "Profile", icon: User, path: "/docmind-ai/profile" },
-  { label: "Settings", icon: Settings, path: "/" },
 ];
 
 function Sidebar() {
@@ -36,17 +25,15 @@ function Sidebar() {
         </span>
       </div>
 
-      {/* Main Navigation */}
       <nav className="flex flex-col gap-1.5">
         {nav.map(({ label, icon: Icon, path }) => (
           <NavLink
             key={label}
             to={path}
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${
-                isActive
-                  ? "bg-violet-50 font-semibold text-violet-700 shadow-sm"
-                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+              `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${isActive
+                ? "bg-violet-50 font-semibold text-violet-700 shadow-sm"
+                : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
               }`
             }
           >
@@ -62,22 +49,25 @@ function Sidebar() {
         </h3>
 
         <nav className="flex flex-col gap-1.5">
-          {settings.map(({ label, icon: Icon, path }) => (
-            <NavLink
-              key={label}
-              to={path}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${
-                  isActive
-                    ? "bg-violet-50 font-semibold text-violet-700 shadow-sm"
-                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
-                }`
-              }
-            >
-              <Icon size={18} />
-              <span>{label}</span>
-            </NavLink>
-          ))}
+          <NavLink
+            to={"/docmind-ai/profile"}
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${isActive
+                ? "bg-violet-50 font-semibold text-violet-700 shadow-sm"
+                : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+              }`
+            }
+          >
+            <User size={18} />
+            <span>Profile</span>
+          </NavLink>
+          <NavLink
+            onClick={() => toast.info("This feature is coming soon")}
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200  text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+          >
+            <Settings size={18} />
+            <span>Settings</span>
+          </NavLink>
         </nav>
       </div>
     </aside>

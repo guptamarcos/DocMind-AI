@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { User, Settings, LogOut } from "lucide-react";
 import { useContext } from "react";
+import { toast } from "react-toastify";
 
 import { AuthLogout } from "../api/AuthApi.js";
 import { UserContext } from "../context/UserContext.jsx";
@@ -9,12 +10,13 @@ function DropDown() {
   const navigate = useNavigate();
   const { getUser } = useContext(UserContext);
 
-  async function Logout(){
-    try{
+  async function Logout() {
+    try {
       await AuthLogout();
-      getUser();
-      navigate("/docmind-ai/home")
-    }catch(err){
+      await getUser();
+      navigate("/docmind-ai")
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Something went wrong")
       console.log(err);
     }
   }
@@ -32,10 +34,9 @@ function DropDown() {
         <NavLink
           to="/docmind-ai/profile"
           className={({ isActive }) =>
-            `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-              isActive
-                ? "bg-violet-50 font-medium text-violet-700"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${isActive
+              ? "bg-violet-50 font-medium text-violet-700"
+              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             }`
           }
         >
@@ -44,14 +45,8 @@ function DropDown() {
         </NavLink>
 
         <NavLink
-          to="/docmind-ai/settings"
-          className={({ isActive }) =>
-            `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-              isActive
-                ? "bg-violet-50 font-medium text-violet-700"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-            }`
-          }
+          onClick={() => toast.info("This feature is coming soon")}
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200  text-slate-500 hover:bg-slate-50 hover:text-slate-800"
         >
           <Settings size={17} />
           <span>Settings</span>

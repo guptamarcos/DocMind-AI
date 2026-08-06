@@ -1,116 +1,73 @@
-import { useState } from "react";
-import {
-  Search,
-  Bell,
-  Star,
-  FileText,
-  MessageCircle,
-  LayoutGrid,
-  List,
-  MoreVertical,
-  ChevronDown,
-} from "lucide-react";
+import { useState, useEffect } from "react";
+import { Star, FileText, MessageCircle, ChevronDown} from "lucide-react";
+import { toast } from "react-toastify";
+
+import { GetStarredChat } from "../api/ChatApi.js";
+import { GetStarredPdf } from "../api/PdfApi.js";
 
 const tabs = [
-  { label: "PDFs", icon: FileText },
-  { label: "Chats", icon: MessageCircle },
-];
-
-const pdfAccents = {
-  red: { bg: "bg-red-50", icon: "bg-red-500" },
-  orange: { bg: "bg-orange-50", icon: "bg-orange-500" },
-  green: { bg: "bg-emerald-50", icon: "bg-emerald-500" },
-  purple: { bg: "bg-violet-50", icon: "bg-violet-500" },
-  blue: { bg: "bg-sky-50", icon: "bg-sky-500" },
-  pink: { bg: "bg-pink-50", icon: "bg-pink-500" },
-};
-
-const starredPdfs = [
   {
-    name: "React Handbook.pdf",
-    size: "12.4 MB",
-    pages: 45,
-    uploaded: "Uploaded 2 days ago",
-    accent: "red",
+    label: "PDFs",
+    icon: FileText,
   },
   {
-    name: "System Design.pdf",
-    size: "8.7 MB",
-    pages: 28,
-    uploaded: "Uploaded 1 day ago",
-    accent: "orange",
-  },
-  {
-    name: "MongoDB Guide.pdf",
-    size: "15.6 MB",
-    pages: 40,
-    uploaded: "Uploaded 2 days ago",
-    accent: "green",
-  },
-  {
-    name: "AI Notes.pdf",
-    size: "9.3 MB",
-    pages: 35,
-    uploaded: "Uploaded 2 days ago",
-    accent: "purple",
-  },
-  {
-    name: "Data Structures.pdf",
-    size: "7.1 MB",
-    pages: 30,
-    uploaded: "Uploaded 3 days ago",
-    accent: "blue",
-  },
-  {
-    name: "Machine Learning.pdf",
-    size: "13.2 MB",
-    pages: 50,
-    uploaded: "Uploaded 5 days ago",
-    accent: "pink",
+    label: "Chats",
+    icon: MessageCircle,
   },
 ];
 
-const starredChats = [
-  {
-    title: "How does React reconciliation work?",
-    source: "From React Handbook.pdf",
-    time: "2h ago",
-  },
-  {
-    title: "Explain MongoDB indexing in detail",
-    source: "From MongoDB Guide.pdf",
-    time: "1 day ago",
-  },
-  {
-    title: "What is the difference between SQL and NoSQL?",
-    source: "From System Design.pdf",
-    time: "2 days ago",
-  },
-  {
-    title: "How does a neural network learn?",
-    source: "From Machine Learning.pdf",
-    time: "4 days ago",
-  },
-  {
-    title: "What is the time complexity of binary search?",
-    source: "From Data Structures.pdf",
-    time: "5 days ago",
-  },
-];
+function formatDate(date) {
+  return new Date(date).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 export default function StarredPage() {
   const [activeTab, setActiveTab] = useState("PDFs");
-  const [view, setView] = useState("grid");
+
+  const [starPdf, setStarPdf] = useState([]);
+  const [starChat, setStarChat] = useState([]);
+
+  async function getStarredPdf() {
+    try {
+      const res = await GetStarredPdf();
+      setStarPdf(res?.data?.data || []);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Something went wrong");
+    }
+  }
+
+  async function getStarredChat() {
+    try {
+      const res = await GetStarredChat();
+      setStarChat(res?.data?.data || []);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Something went wrong");
+    }
+  }
+
+  useEffect(() => {
+    getStarredPdf();
+    getStarredChat();
+  }, []);
 
   return (
-    <div className="flex-1 bg-gray-50 min-h-screen overflow-y-auto">
-      <div className="max-w-6xl mx-auto px-6 py-8">
-        {/* Page Header */}
+    <div className="min-h-screen flex-1 overflow-y-auto bg-gray-50">
+      <div className="mx-auto max-w-6xl px-6 py-8">
+
+        {/* Header */}
+
         <div className="mb-8">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold text-gray-900">Starred</h1>
+            <h1 className="text-2xl font-semibold text-gray-900">
+              Starred
+            </h1>
 
-            <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
+            <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
           </div>
 
           <p className="mt-1 text-sm text-gray-500">
@@ -119,95 +76,170 @@ export default function StarredPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center justify-between border-b border-gray-200 mb-8">
+
+        <div className="mb-8 border-b border-gray-200">
           <div className="flex gap-8">
             {tabs.map(({ label, icon: Icon }) => (
               <button
                 key={label}
                 onClick={() => setActiveTab(label)}
-                className={`flex items-center gap-2 pb-3 border-b-2 transition
-              ${
-                activeTab === label
-                  ? "border-violet-600 text-violet-600"
-                  : "border-transparent text-gray-500 hover:text-gray-700"
-              }`}
+                className={`cursor-pointer flex items-center gap-2 border-b-2 pb-3 transition ${activeTab === label
+                    ? "border-violet-600 text-violet-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700"
+                  }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="h-4 w-4" />
                 {label}
               </button>
             ))}
           </div>
-
-          {activeTab === "PDFs" && (
-            <div className="flex items-center gap-3 pb-3">
-              <button className="flex items-center gap-1 text-sm text-gray-500">
-                Sort by
-                <ChevronDown className="w-4 h-4" />
-              </button>
-
-              <div className="flex rounded-lg border border-gray-200 overflow-hidden">
-                <button
-                  onClick={() => setView("grid")}
-                  className={`w-9 h-9 flex items-center justify-center ${
-                    view === "grid"
-                      ? "bg-violet-50 text-violet-600"
-                      : "text-gray-400"
-                  }`}
-                >
-                  <LayoutGrid className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={() => setView("list")}
-                  className={`w-9 h-9 border-l flex items-center justify-center ${
-                    view === "list"
-                      ? "bg-violet-50 text-violet-600"
-                      : "text-gray-400"
-                  }`}
-                >
-                  <List className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* PDFs */}
+        {/* ========================= PDFs ========================= */}
+
         {activeTab === "PDFs" && (
           <>
-            <h2 className="text-lg font-semibold text-gray-900 mb-5">
-              Starred PDFs
-            </h2>
+            <div className="mb-5 flex items-center justify-between">
 
-            <div
-              className={
-                view === "grid"
-                  ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
-                  : "flex flex-col gap-3"
-              }
-            >
-              {/* PDF Cards */}
+              <h2 className="text-lg font-semibold text-gray-900">
+                Starred PDFs
+              </h2>
+
+              <button className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
+                Sort by
+                <ChevronDown className="h-4 w-4" />
+              </button>
+
             </div>
+
+            {starPdf.length === 0 ? (
+
+              <div className="rounded-xl border border-dashed border-gray-300 bg-white py-20 text-center">
+
+                <FileText className="mx-auto h-10 w-10 text-gray-300" />
+
+                <p className="mt-3 text-gray-500">
+                  No starred PDFs found.
+                </p>
+
+              </div>
+
+            ) : (
+
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+
+                {starPdf.map((pdf) => (
+                  <div
+                    key={pdf._id}
+                    className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                  >
+                    <div className="flex items-start justify-between">
+
+                      <div className="flex gap-3">
+
+                        <div className="rounded-lg bg-red-50 p-3">
+                          <FileText className="h-6 w-6 text-red-500" />
+                        </div>
+
+                        <div>
+
+                          <h3 className="line-clamp-1 font-medium text-gray-900">
+                            {pdf.originalName}
+                          </h3>
+
+                          <p className="mt-1 text-xs text-gray-500">
+                            {pdf.pages} Pages • {pdf.size.formatted}
+                          </p>
+
+                        </div>
+
+                      </div>
+
+                      <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
+
+                    </div>
+
+                    <div className="mt-6 flex items-center justify-between">
+
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-medium ${pdf.status === "ready"
+                            ? "bg-green-100 text-green-700"
+                            : pdf.status === "processing"
+                              ? "bg-yellow-100 text-yellow-700"
+                              : "bg-red-100 text-red-700"
+                          }`}
+                      >
+                        {pdf.status}
+                      </span>
+
+                      <span className="text-xs text-gray-500">
+                        {formatDate(pdf.createdAt)}
+                      </span>
+
+                    </div>
+                  </div>
+                ))}
+
+              </div>
+
+            )}
           </>
         )}
 
-        {/* Chats */}
+        {/* ========================= Chats ========================= */}
+
         {activeTab === "Chats" && (
           <>
-            <div className="flex items-center justify-between mb-5">
+            <div className="mb-5 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-gray-900">
                 Starred Chats
               </h2>
 
-              <button className="flex items-center gap-1 text-sm text-gray-500">
+              <button className="flex items-center gap-1 text-sm text-gray-500 transition hover:text-gray-700">
                 Sort by
-                <ChevronDown className="w-4 h-4" />
+                <ChevronDown className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white divide-y">
-              {/* Chat List */}
-            </div>
+            {starChat.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-gray-300 bg-white py-20 text-center">
+                <MessageCircle className="mx-auto h-10 w-10 text-gray-300" />
+
+                <p className="mt-3 text-gray-500">
+                  No starred chats found.
+                </p>
+              </div>
+            ) : (
+              <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                {starChat.map((chat, index) => (
+                  <div
+                    key={chat._id}
+                    className={`flex cursor-pointer items-center justify-between px-6 py-5 transition hover:bg-gray-50 ${index !== starChat.length - 1
+                        ? "border-b border-gray-100"
+                        : ""
+                      }`}
+                  >
+                    <div className="flex items-start gap-4">
+                      <div className="rounded-lg bg-violet-50 p-3">
+                        <MessageCircle className="h-5 w-5 text-violet-600" />
+                      </div>
+
+                      <div>
+                        <h3 className="font-medium text-gray-900">
+                          {chat.title}
+                        </h3>
+
+                        <p className="mt-1 text-sm text-gray-500">
+                          Created {formatDate(chat.createdAt)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
+                  </div>
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>
