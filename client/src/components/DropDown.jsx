@@ -8,7 +8,7 @@ import { UserContext } from "../context/UserContext.jsx";
 
 function DropDown() {
   const navigate = useNavigate();
-  const { getUser } = useContext(UserContext);
+  const { user, getUser } = useContext(UserContext);
 
   async function Logout() {
     try {
@@ -23,13 +23,13 @@ function DropDown() {
 
   return (
     <div className="absolute right-4 top-16  z-50 flex w-56 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
-      {/* User Info */}
+
       <div className="mb-3 border-b border-slate-100 pb-3">
-        <p className="font-semibold text-slate-900">Gauri Shankar</p>
-        <p className="truncate text-sm text-slate-500">gauri@example.com</p>
+        <p className="font-semibold text-slate-900">{user?.username}</p>
+        <p className="truncate text-sm text-slate-500">{user?.email}</p>
       </div>
 
-      {/* Navigation */}
+
       <nav className="flex flex-col gap-1">
         <NavLink
           to="/docmind-ai/profile"
@@ -53,10 +53,9 @@ function DropDown() {
         </NavLink>
       </nav>
 
-      {/* Divider */}
+
       <div className="my-3 border-t border-slate-100" />
 
-      {/* Logout */}
       <button onClick={Logout} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-600 transition-colors hover:bg-red-50">
         <LogOut size={17} />
         <span>Logout</span>

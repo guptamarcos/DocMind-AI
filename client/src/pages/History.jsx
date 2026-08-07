@@ -5,6 +5,8 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 
 import { GetAllChats, ToggleStar } from "../api/ChatApi.js";
+import Heading from "../components/Heading.jsx";
+import formatDate from "../utils/formatDate.js";
 
 export default function History() {
   const [loading, setLoading] = useState(false);
@@ -44,18 +46,12 @@ export default function History() {
       </div>
     );
   }
-
+  
   return (
     <div className="w-full px-6 py-8">
       <div className="flex items-start justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900 mb-1">
-            History
-          </h1>
-          <p className="text-sm text-gray-500">
-            Your past conversations
-          </p>
-        </div>
+        <Heading title="History" tagline="Your past conversations" />
+
 
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -73,7 +69,7 @@ export default function History() {
           chats.map((chat) => (
             <div
               key={chat._id}
-              onClick={()=> navigate(`/docmind-ai/chats/${chat._id}`)}
+              onClick={() => navigate(`/docmind-ai/chats/${chat._id}`)}
               className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-gray-50 transition cursor-pointer"
             >
               <div className="flex items-start gap-3 min-w-0">
@@ -87,20 +83,14 @@ export default function History() {
                   </p>
 
                   <p className="text-xs text-gray-400 mt-0.5">
-                    Used 1 PDF
+                    {chat?.pdfId.originalName}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4 shrink-0">
                 <span className="text-xs text-gray-400 whitespace-nowrap">
-                  {new Date(chat.createdAt).toLocaleString("en-IN", {
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
+                  {formatDate(chat?.createdAt)}
                 </span>
 
                 <button
@@ -111,11 +101,10 @@ export default function History() {
                   className="p-1"
                 >
                   <Star
-                    className={`w-4 h-4 transition ${
-                      chat.starred
+                    className={`w-4 h-4 transition ${chat.starred
                         ? "fill-amber-400 text-amber-400"
                         : "text-gray-300 hover:text-amber-400"
-                    }`}
+                      }`}
                   />
                 </button>
               </div>

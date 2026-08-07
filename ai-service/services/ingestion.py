@@ -10,10 +10,10 @@ def ingest_pdf(pdf_path: str, pdf_id: str):
     loader = PyMuPDFLoader(pdf_path)
     documents = loader.load()
     page_count = len(documents)
-    if page_count > 50:
+    if page_count > 500:
         raise HTTPException(
             status_code=400,
-            detail=f"PDF has {page_count} pages. Maximum allowed is 50 pages.",
+            detail=f"PDF has {page_count} pages. Maximum allowed is 500 pages.",
         )
 
     splitter = RecursiveCharacterTextSplitter(

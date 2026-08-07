@@ -29,8 +29,9 @@ export async function getDashboardInfo(userId) {
   const countChatMessage = await ChatMessage.countDocuments({
     chatId: { $in: chatsId },
   });
+   
   
-  const totalStorageUsed = formatFileSize(Number(storage[0]?.totalBytes));
+  const totalStorageUsed = storage.length > 0 ? formatFileSize(Number(storage[0]?.totalBytes)): 0;
 
   return {
     success: true,

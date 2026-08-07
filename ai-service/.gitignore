@@ -1,4 +1,4 @@
 .env
 venv/
-vectorstore/
 __pycache__
+vector_db

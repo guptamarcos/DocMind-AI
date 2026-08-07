@@ -3,7 +3,16 @@ import { FileText, Search, Star, MoreVertical, Download } from "lucide-react";
 import { toast } from "react-toastify";
 import { ClipLoader } from "react-spinners";
 
-import { GetUserPdfs, ToggleStar} from "../api/PdfApi.js";
+import { GetUserPdfs, ToggleStar } from "../api/PdfApi.js";
+import Heading from "../components/Heading.jsx";
+import formatDate from "../utils/formatDate.js";
+
+const statusStyles = {
+  uploading: "bg-slate-100 text-slate-700",
+  processing: "bg-yellow-100 text-yellow-700",
+  ready: "bg-green-100 text-green-700",
+  failed: "bg-red-100 text-red-700",
+};
 
 export default function MyPdf() {
   const [uploads, setUploads] = useState([]);
@@ -32,7 +41,7 @@ export default function MyPdf() {
     }
   }
 
-  async function handleDownload(){
+  async function handleDownload() {
     setOpenMenu(null);
     toast.info("This feature is coming soon");
     return;
@@ -51,15 +60,7 @@ export default function MyPdf() {
     <div className="w-full px-6 py-8">
 
       <div className="flex items-start justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900 mb-1">
-            My PDFs
-          </h1>
-
-          <p className="text-sm text-gray-500">
-            View and manage your uploaded documents
-          </p>
-        </div>
+        <Heading title="My PDFs" tagline="View and manage your uploaded documents" />
 
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -106,16 +107,13 @@ export default function MyPdf() {
                   <span className="text-gray-300">•</span>
 
                   <span className="text-xs text-gray-400">
-                    {new Date(pdf?.createdAt).toLocaleDateString("en-IN", {
-                      day: "2-digit",
-                      month: "long",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
+                    {formatDate(pdf?.createdAt)}
                   </span>
 
-                  <span className="ml-2 inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-600">
+                  <span
+                    className={`ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ${statusStyles[pdf?.status] || "bg-slate-100 text-slate-700"
+                      }`}
+                  >
                     {pdf?.status}
                   </span>
                 </div>

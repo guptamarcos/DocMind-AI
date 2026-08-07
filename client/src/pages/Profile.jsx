@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import { UserContext } from "../context/UserContext.jsx";
 import { ProfileSchema } from "../validations/AuthSchema.jsx";
 import { UpdateProfile, UpdateProfileImage } from "../api/UserApi.js";
+import defaultUser from "../assets/default_user.jpg";
 
 const inputStyling = "w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition";
 
@@ -70,14 +71,18 @@ export default function ProfilePage() {
           <p className="text-sm text-violet-500 mb-6">
             Manage your account information
           </p>
-          
+
           <div className="rounded-xl border border-gray-200 bg-white p-6">
             <div className="flex items-center gap-4 pb-6 border-b border-gray-100">
               <div className="relative shrink-0">
                 <img
-                  src={`${import.meta.env.VITE_BACKEND_URL}${user?.profileImage?.url}` || null}
+                  src={
+                    user?.profileImage?.url
+                      ? `${import.meta.env.VITE_BACKEND_URL}${user.profileImage.url}`
+                      : defaultUser
+                  }
                   alt="Profile avatar"
-                  className="w-16 h-16 rounded-full object-cover"
+                  className="w-16 h-16 rounded-full object-cover border"
                 />
                 <label htmlFor="profileImage" className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white border border-gray-200 flex items-center justify-center shadow-sm hover:bg-gray-50 transition cursor-pointer">
                   <Pencil className="w-3 h-3 text-gray-500" />

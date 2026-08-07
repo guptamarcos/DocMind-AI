@@ -4,37 +4,52 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import { GetRecentPdfs } from "../../api/PdfApi.js";
+import formatDate from "../../utils/formatDate.js";
 
-function PdfCard({ originalName, createdAt, pages, size }) {
+const statusStyles = {
+  uploading: "bg-slate-100 text-slate-700",
+  processing: "bg-yellow-100 text-yellow-700",
+  ready: "bg-green-100 text-green-700",
+  failed: "bg-red-100 text-red-700",
+};
+
+function PdfCard({ originalName, createdAt, pages, size, status }) {
+
   return (
-    <div className="hover:scale-102 transition hover:shadow-amber-300 rounded-xl border border-slate-100 bg-white p-3 shadow-sm shadow-slate-100">
-      <div className="mb-3 flex h-24 items-center justify-center rounded-lg bg-gradient-to-br from-red-50 to-orange-50">
-        <FileText className="h-10 w-10 text-red-500" strokeWidth={1.8} />
-      </div>
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-start gap-2">
-          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded bg-red-500 text-[8px] font-bold text-white">
-            PDF
-          </span>
+    <div className="rounded-xl border border-slate-200 px-4 py-6 hover:border-violet-300 hover:shadow-sm transition-all cursor-pointer">
+      <div className="flex items-start justify-between">
+        <div className="flex gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-red-50">
+            <FileText className="h-6 w-6 text-red-500" />
+          </div>
+
           <div>
-            <p className="text-sm font-medium leading-tight text-slate-800">
+            <h3 className="font-medium text-slate-800">
               {originalName}
+            </h3>
+
+            <p className="text-xs text-slate-500 mt-1">
+              {size.formatted} • {pages} pages
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-400">{size.formatted}&nbsp;&nbsp;&nbsp; {pages} pages</p>
+
           </div>
         </div>
-        <button className="text-slate-300 hover:text-slate-500">
-          <MoreVertical size={16} />
+
+        <button className="rounded-lg p-1 hover:bg-slate-100">
+          <MoreVertical className="h-4 w-4 text-slate-500" />
         </button>
       </div>
-      <p className="mt-2 text-[11px] text-slate-400">{new Date(createdAt).toLocaleString("en-IN", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
 
-      })}</p>
+      <p className="flex justify-between mt-4 text-[11px] text-slate-400">
+        {formatDate(createdAt)}
+        <span
+          className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize ${statusStyles[status] || "bg-slate-100 text-slate-700"
+            }`}
+        >
+          {status}
+        </span>
+
+      </p>
     </div>
   );
 }
@@ -67,10 +82,24 @@ function RecentPdfs() {
           <ChevronRight size={13} />
         </button>
       </div>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {recentPdfs.map((p) => (
-          <PdfCard key={p._id} {...p} />
-        ))}
+      <div className="space-y-4">
+        {recentPdfs.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-10">
+            <FileText className="h-10 w-10 text-slate-300" />
+
+            <h3 className="mt-3 text-sm font-medium text-slate-700">
+              No PDFs uploaded yet
+            </h3>
+
+            <p className="mt-1 text-xs text-slate-500">
+              Upload your first PDF to get started.
+            </p>
+          </div>
+        ) : (
+          recentPdfs.map((p) => (
+            <PdfCard key={p._id} {...p} />
+          ))
+        )}
       </div>
     </div>
   )

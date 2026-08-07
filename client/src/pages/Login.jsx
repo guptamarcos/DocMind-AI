@@ -38,9 +38,9 @@ function Login() {
     try {
       setFormLoading(true);
       const res = await AuthLogin(data);
-      await getUser();
-      navigate("/docmind-ai/dashboard");
+      getUser();
       reset();
+      navigate("/docmind-ai/dashboard");
       toast.success("User login successfully")
     } catch (err) {
       toast.error(err?.response?.data?.message || "Something went wrong");
@@ -105,16 +105,14 @@ function Login() {
             <p className="text-red-500 text-xs">{errors.password?.message}</p>
           </div>
 
-          {/* Submit */}
           <button
             type="submit"
-            className="h-12 w-full rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:shadow-lg hover:from-violet-700 hover:to-indigo-700"
+            className="h-12 w-full rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:shadow-lg hover:from-violet-700 hover:to-indigo-700 cursor-pointer"
           >
             {formLoading ? <ClipLoader color="#ffffff" size={16} /> : "Login"}
           </button>
         </form>
 
-        {/* Footer */}
         <p className="mt-10 text-center text-sm text-gray-500">
           Don't have an account?{" "}
           <NavLink

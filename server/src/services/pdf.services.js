@@ -57,8 +57,7 @@ async function uploadPdf(file, user) {
 
   pdf.status = "ready";
   await pdf.save();
-
-  console.log(pdf);
+  
   return {
     success: true,
     message: "PDF uploaded successfully.",
@@ -89,7 +88,7 @@ async function toggleStarred(pdfId) {
 }
 
 async function getStarredPdf(userId) {
-  const starredPdfs = await Pdf.find({ starred: true }).sort({ createdAt: -1 });
+  const starredPdfs = await Pdf.find({ userId,starred: true }).sort({ createdAt: -1 });
   return {
     success: true,
     data: starredPdfs,
@@ -97,7 +96,7 @@ async function getStarredPdf(userId) {
 }
 
 async function recentPdfs(userId){
-  const pdfs = await Pdf.find().sort({createdAt:-1}).limit(4);
+  const pdfs = await Pdf.find({userId }).sort({createdAt:-1}).limit(4);
 
   return {
     success: true,

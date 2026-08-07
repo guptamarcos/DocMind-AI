@@ -9,10 +9,7 @@ load_dotenv()
 from routes.upload import router as upload_router
 from routes.chat import router as chat_router
 
-app = FastAPI(
-    title="DocMind AI",
-    version="1.0.0",
-)
+app = FastAPI( title="DocMind AI" )
 
 app.add_middleware(
     CORSMiddleware,

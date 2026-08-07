@@ -3,10 +3,11 @@ import { MessageCircle } from "lucide-react";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 
-import { GetRecentChats } from "../../api/ChatApi";
+import { GetRecentChats } from "../../api/ChatApi.js";
+import formatDate from "../../utils/formatDate";
 
 function RecentChats() {
-  const [recentChats, setRecentChats] = useState([]);
+  const [recentChats, setRecentChats] = useState(null);
   const navigate = useNavigate();
 
   async function getRecentChats() {
@@ -27,37 +28,48 @@ function RecentChats() {
       <h2 className="mb-3 text-sm font-semibold text-slate-800">
         Recent Chats
       </h2>
-      <div className="flex flex-col divide-y divide-slate-100">
-        {recentChats.map((chat) => (
-          <div
-            key={chat._id}
-            className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 cursor-pointer"
-            onClick={() => navigate(`/docmind-ai/chats/${chat._id}`)}
-          >
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-500">
-                <MessageCircle size={14} />
-              </span>
-              <div>
-                <p className="text-sm font-medium text-slate-800">
-                  {chat.title}
-                </p>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  {chat?.source || "not found"}
-                </p>
-              </div>
-            </div>
-            <span className="shrink-0 text-xs text-slate-400">
-              {new Date(chat.createdAt).toLocaleDateString("en-IN", {
-                day: "2-digit",
-                month: "long",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </span>
+      <div className="space-y-4">
+        {recentChats?.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white py-10">
+            <MessageCircle className="h-10 w-10 text-slate-300" />
+
+            <h3 className="mt-3 text-sm font-medium text-slate-700">
+              No chats yet
+            </h3>
+
+            <p className="mt-1 text-xs text-slate-500">
+              Start a conversation with one of your PDFs.
+            </p>
           </div>
-        ))}
+        ) : (
+          recentChats?.map((chat) => (
+            <div
+              key={chat._id}
+              className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 cursor-pointer"
+              onClick={() => navigate(`/docmind-ai/chats/${chat._id}`)}
+            >
+              <div className="flex items-center gap-3">
+                <div className="rounded-lg bg-violet-50 p-2">
+                  <MessageCircle className="h-5 w-5 text-violet-600" />
+                </div>
+
+                <div>
+                  <h3 className="font-medium text-slate-800">
+                    {chat.title}
+                  </h3>
+
+                  <p className="text-xs text-slate-500">
+                    {chat?.pdfId?.originalName || "Not found"}
+                  </p>
+                </div>
+              </div>
+
+              <span className="text-[11px] text-slate-400">
+                {formatDate(chat.createdAt)}
+              </span>
+            </div>
+          ))
+        )}
       </div>
     </div>
   )

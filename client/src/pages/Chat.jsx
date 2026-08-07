@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { ClipLoader } from "react-spinners";
 
 import { UploadPdf } from "../api/PdfApi.js";
 import { CreateChat } from "../api/ChatApi.js";
@@ -21,10 +22,11 @@ const suggestions = [
 export default function ChatPage() {
   const [message, setMessage] = useState("");
   const [selectedPdf, setSelectedPdf] = useState(null);
-  
+
   const [pdfId, setPdfId] = useState(null);
 
   const [isUploading, setIsUploading] = useState(false);
+  const [isSending, setIsSending] = useState(false);
 
   const navigate = useNavigate();
 
@@ -54,15 +56,25 @@ export default function ChatPage() {
       return;
     }
 
+    if (isSending) return;
+
+    setIsSending(true);
+
     try {
-      const res = await CreateChat({chatId: null, message, pdfId});
+      const res = await CreateChat({
+        chatId: null,
+        message,
+        pdfId,
+      });
+
       const chatId = res?.data?.data?.chatId;
       navigate(`/docmind-ai/chats/${chatId}`);
     } catch (err) {
       setSelectedPdf(null);
       toast.error(err?.response?.data?.message || "Failed to upload PDF.");
+    } finally {
+      setIsSending(false);
     }
-    
   }
 
   return (
@@ -114,11 +126,10 @@ export default function ChatPage() {
 
             <div className="flex items-center justify-between mt-4">
               <label
-                className={`flex items-center gap-2 rounded-lg px-3 py-2 ${
-                  selectedPdf
-                    ? "opacity-50 cursor-not-allowed"
-                    : "cursor-pointer hover:bg-gray-100"
-                }`}
+                className={`flex items-center gap-2 rounded-lg px-3 py-2 ${selectedPdf
+                  ? "opacity-50 cursor-not-allowed"
+                  : "cursor-pointer hover:bg-gray-100"
+                  }`}
               >
                 <Paperclip className="w-4 h-4 text-gray-500" />
                 <span className="text-sm text-gray-600">
@@ -135,16 +146,24 @@ export default function ChatPage() {
               </label>
 
               <button
-                className={`flex items-center gap-2 rounded-lg px-5 py-2 text-white transition ${
-                  isUploading
+                className={`flex items-center justify-center gap-2 rounded-lg px-5 py-2 text-white transition ${isUploading || isSending
                     ? "bg-violet-400 cursor-not-allowed"
                     : "bg-violet-600 hover:bg-violet-700 cursor-pointer"
-                }`}
+                  }`}
                 onClick={handleSend}
-                disabled={isUploading}
+                disabled={isUploading || isSending}
               >
-                <Send className="w-4 h-4" />
-                {isUploading ? "Uploading..." : "Send"}
+                {isSending ? (
+                  <>
+                    <ClipLoader size={16} color="#fff" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" />
+                    Send
+                  </>
+                )}
               </button>
             </div>
           </div>

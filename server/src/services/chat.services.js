@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import Chat from "../models/chat.schema.js";
+import Pdf from "../models/pdf.schema.js";
 import ChatMessage from "../models/chatMessage.schema.js";
 import ExpressError from "../utils/ExpressError.js";
 
@@ -68,14 +69,23 @@ async function createChat(user, body) {
 
 async function getChatMessages(chatId, user) {
   const messages = await ChatMessage.find({ chatId }).sort({ createdAt: 1 });
+  const currPdfId = await Chat.find({ _id: chatId }).select("pdfId");
+  const chatPdf = await Pdf.find({ _id: currPdfId[0].pdfId });
+
   return {
     success: true,
-    data: messages,
+    data: {
+      chatPdf: chatPdf[0],
+      messages,
+    },
   };
 }
 
 async function getChats(userId) {
-  const chats = await Chat.find({ userId: userId }).sort({starred: -1, createdAt: -1 });
+  const chats = await Chat.find({ userId }).populate("pdfId","originalName").sort({
+    starred: -1,
+    createdAt: -1,
+  });
 
   return {
     success: true,
@@ -103,21 +113,30 @@ async function toggleStar(chatId) {
   };
 }
 
-async function getStarredChat(userId){
-  const starredChats = await Chat.find({starred: true}).sort({createdAt:-1})
+async function getStarredChat(userId) {
+  const starredChats = await Chat.find({ userId , starred: true }).sort({
+    createdAt: -1,
+  });
   return {
     success: true,
-    data: starredChats
-  }
+    data: starredChats,
+  };
 }
 
-async function recentChats(userId){
-  const chats = await Chat.find().sort({createdAt:-1}).limit(3);
+async function recentChats(userId) {
+  const chats = await Chat.find({userId}).populate("pdfId", "originalName").sort({ createdAt: -1 }).limit(3);
 
   return {
     success: true,
-    data: chats
-  }
+    data: chats,
+  };
 }
 
-export { createChat, getChatMessages, getChats, toggleStar,getStarredChat,recentChats };
+export {
+  createChat,
+  getChatMessages,
+  getChats,
+  toggleStar,
+  getStarredChat,
+  recentChats,
+};

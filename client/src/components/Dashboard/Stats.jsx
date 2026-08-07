@@ -6,7 +6,7 @@ import { GetDashboardInfo } from "../../api/DashboardApi.js";
 
 function StatCard({ label, value, icon: Icon, iconBg, iconColor }) {
   return (
-    <div className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-100 bg-white p-4 shadow-sm shadow-slate-100 transition hover:scale-[1.02] hover:shadow-amber-300">
+    <div className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-100 bg-white p-4 shadow-sm shadow-slate-100 transition hover:scale-[1.02] hover:shadow-violet-300">
       <div
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${iconBg} ${iconColor}`}
       >
@@ -69,7 +69,7 @@ function Stats() {
     },
     {
       label: "Storage Used",
-      value: data?.totalStorageUsed,
+      value: data?.totalStorageUsed ,
       icon: UploadCloud,
       iconBg: "bg-orange-50",
       iconColor: "text-orange-500",
