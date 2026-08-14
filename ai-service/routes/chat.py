@@ -11,11 +11,11 @@ class ChatRequest(BaseModel):
 
 
 @router.post("/")
-async def chat(request: ChatRequest):
+async def chat(data: ChatRequest):
     try:
         answer = ask_question(
-            question=request.question,
-            pdf_id=request.pdfId,
+            question=data.question,
+            pdf_id=data.pdfId,
         )
 
         return {

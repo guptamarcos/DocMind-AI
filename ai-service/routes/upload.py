@@ -5,27 +5,27 @@ from services.ingestion import ingest_pdf
 
 router = APIRouter()
 
+
 class UploadRequest(BaseModel):
     pdfId: str
     pdfPath: str
 
 
 @router.post("/")
-async def upload_pdf(request: UploadRequest):
+async def upload_pdf(data: UploadRequest):
     try:
-        chunks = ingest_pdf(
-            pdf_path=request.pdfPath,
-            pdf_id=request.pdfId,
+        ingest_pdf(
+            pdf_path=data.pdfPath,
+            pdf_id=data.pdfId,
         )
 
         return {
             "success": True,
             "message": "PDF ingested successfully.",
-            "data": {
-                "pdfId": request.pdfId,
-                "chunks": chunks,
-            },
         }
+
+    except HTTPException:
+        raise
 
     except Exception as e:
         raise HTTPException(

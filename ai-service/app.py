@@ -1,10 +1,11 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 import os
 
-from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-load_dotenv()
 
 from routes.upload import router as upload_router
 from routes.chat import router as chat_router
@@ -21,8 +22,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(upload_router,prefix="/api/v1/upload")
 
+app.include_router(upload_router,prefix="/api/v1/upload")
 app.include_router(chat_router,prefix="/api/v1/chat",)
 
 

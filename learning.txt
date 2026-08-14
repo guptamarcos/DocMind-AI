@@ -1,0 +1,74 @@
+3072 dimensions in vector embeddings
+
+StrOutputParser in LangChain is used to convert the LLM's output into a normal Python string.
+
+Think of it as a small processing step between the LLM and your application.
+
+A vector store is responsible for storing embeddings and searching them.
+
+as_retriever() creates a retriever interface that you can use in your RAG pipeline.
+
+3. k=5
+"k": 5
+
+This means:
+
+Return 5 final document chunks.
+
+MMR
+
+MMR tries to balance two things:
+
+Relevance to the query
+Diversity among the retrieved chunks
+
+4. fetch_k=20
+"fetch_k": 20
+
+This is especially important with MMR.
+
+It means:
+
+First retrieve 20 candidate chunks, then use MMR to select the best 5 from those 20
+
+
+5. lambda_mult=0.7
+"lambda_mult": 0.7
+
+This controls the balance between:
+
+relevance ↔ diversity
+
+Think of it as a slider.
+
+0 -------------------------------- 1
+More diversity                More relevance
+
+More precisely:
+
+Closer to 1 → prioritize similarity/relevance
+Closer to 0 → prioritize diversity
+
+So:
+
+lambda_mult = 0.7
+
+means:
+
+Give relatively more importance to relevance while still encouraging diversity.
+
+A rough intuition:
+
+0.0 → strongly favor diversity
+0.3 → diversity-focused
+0.5 → balanced
+0.7 → relevance-focused but diverse
+1.0 → mostly similarity
+
+Don't interpret 0.7 as literally "70% relevance and 30% diversity"; the actual MMR calculation is more specific than that.
+
+"Whenever someone requests a file starting with /uploads, serve that file from the src/uploads directory."
+
+chunk_overlap preserve the context between neighbouring chunk
+
+If you create this once in your ingestion pipeline and again in your retrieval pipeline, both instances point to the same persisted Chroma data.

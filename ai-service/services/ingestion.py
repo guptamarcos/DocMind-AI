@@ -9,6 +9,7 @@ from services.embedding import embeddings
 def ingest_pdf(pdf_path: str, pdf_id: str):
     loader = PyMuPDFLoader(pdf_path)
     documents = loader.load()
+    
     page_count = len(documents)
     if page_count > 500:
         raise HTTPException(
@@ -23,9 +24,8 @@ def ingest_pdf(pdf_path: str, pdf_id: str):
 
     chunks = splitter.split_documents(documents)
 
-    for index, chunk in enumerate(chunks):
+    for chunk in chunks:
         chunk.metadata["pdfId"] = str(pdf_id)
-        chunk.metadata["chunk"] = index
 
     vector_store = Chroma(
         collection_name="docmind",
@@ -35,4 +35,4 @@ def ingest_pdf(pdf_path: str, pdf_id: str):
 
     vector_store.add_documents(chunks)
 
-    return len(chunks)
+    return
