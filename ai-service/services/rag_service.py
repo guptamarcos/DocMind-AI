@@ -45,16 +45,8 @@ def ask_question(question: str, pdf_id: str):
 
     context = "\n\n".join(document.page_content for document in documents)
 
-    chain = (
-        {
-          "context": context,
-          "question": RunnablePassthrough(),
-        }
-        | PROMPT
-        | llm
-        | StrOutputParser()
-    )
+    chain = PROMPT | llm | StrOutputParser()
 
-    answer = chain.invoke(question)
-    
+    answer = chain.invoke({"question": question, "context": context})
+
     return answer

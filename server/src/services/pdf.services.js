@@ -27,7 +27,7 @@ async function uploadPdf(file, user) {
   });
 
   const info = await parser.getInfo();
-
+  
   const pdf = await Pdf.create({
     userId: user._id,
     pages: info.total,

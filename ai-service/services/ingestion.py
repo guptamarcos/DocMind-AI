@@ -18,7 +18,7 @@ def ingest_pdf(pdf_path: str, pdf_id: str):
         )
 
     splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1024,
+        chunk_size=1280,
         chunk_overlap=256,
     )
 

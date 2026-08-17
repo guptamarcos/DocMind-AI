@@ -56,7 +56,7 @@ function DropDown() {
 
       <div className="my-3 border-t border-slate-100" />
 
-      <button onClick={Logout} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-600 transition-colors hover:bg-red-50">
+      <button onClick={Logout} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-600 transition-colors hover:bg-red-50 cursor-pointer">
         <LogOut size={17} />
         <span>Logout</span>
       </button>
