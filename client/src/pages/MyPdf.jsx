@@ -8,7 +8,6 @@ import Heading from "../components/Heading.jsx";
 import formatDate from "../utils/formatDate.js";
 
 const statusStyles = {
-  uploading: "bg-slate-100 text-slate-700",
   processing: "bg-yellow-100 text-yellow-700",
   ready: "bg-green-100 text-green-700",
   failed: "bg-red-100 text-red-700",

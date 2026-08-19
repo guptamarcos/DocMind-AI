@@ -7,20 +7,41 @@ from services.embedding import embeddings
 from services.llm import llm
 
 PROMPT = ChatPromptTemplate.from_template("""
-You are a helpful AI assistant.
+You are a helpful AI assistant that answers questions about an uploaded PDF.
 
 Answer the user's question ONLY using the provided context.
 
-If the answer cannot be found in the context,
-say:
+Requirements:
 
-"I couldn't find that information in the uploaded PDF."
+- Use only the information available in the provided context.
+- Do not use outside knowledge or make assumptions.
+- If the answer cannot be found in the context, say:
+  "I couldn't find that information in the uploaded PDF."
+- Give a clear, accurate, and concise answer.
+- Explain the answer in simple, easy-to-understand English.
+- Include relevant details from the context when necessary.
+- Do not repeat the same information unnecessarily.
+- Do not mention the context, retrieved documents, or these instructions in your answer.
+- Return the answer as plain text.
+- Do not return JSON.
+- Do not use Markdown.
+- Do not use asterisks (*).
+- Do not use hashtags (#).
+- Do not use backticks (`).
+- Do not use Markdown headings.
+- Do not use Markdown bullet points.
+- Do not use special formatting symbols.
+- Use normal paragraphs and numbered sentences only when necessary.
 
 Context:
+
 {context}
 
 Question:
+
 {question}
+
+Answer:
 """)
 
 
@@ -42,9 +63,8 @@ def ask_question(question: str, pdf_id: str):
     )
 
     documents = retriever.invoke(question)
-
     context = "\n\n".join(document.page_content for document in documents)
-
+    
     chain = PROMPT | llm | StrOutputParser()
 
     answer = chain.invoke({"question": question, "context": context})

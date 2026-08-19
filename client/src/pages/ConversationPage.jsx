@@ -16,7 +16,6 @@ function ConversationPage() {
   async function getChatMessages() {
     try {
       const res = await GetAllMessages(chatId);
-      console.log(res?.data?.data);
       setMessages(res?.data?.data?.messages || []);
       setChatPdf(res?.data?.data?.chatPdf);
     } catch (err) {

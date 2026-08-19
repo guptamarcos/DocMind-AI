@@ -1,20 +1,20 @@
 import os
 
 from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_groq import ChatGroq
 
 load_dotenv()
 
 
 def get_llm():
-    api_key = os.getenv("GOOGLE_API_KEY")
+    api_key = os.getenv("GROQ_API_KEY")
 
     if not api_key:
-        raise ValueError("GOOGLE_API_KEY not found.")
+        raise ValueError("GROQ_API_KEY not found.")
 
-    return ChatGoogleGenerativeAI(
-        model="gemini-3.6-flash",
-        google_api_key=api_key,
+    return ChatGroq(
+        model="openai/gpt-oss-120b",
+        groq_api_key=api_key,
         temperature=0.2,
     )
 

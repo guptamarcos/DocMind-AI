@@ -42,8 +42,8 @@ const pdfSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["uploading", "processing", "ready", "failed"],
-      default: "uploading",
+      enum: ["processing", "ready", "failed"],
+      default: "processing",
     },
     starred: {
       type: Boolean,

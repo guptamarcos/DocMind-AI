@@ -11,10 +11,10 @@ def ingest_pdf(pdf_path: str, pdf_id: str):
     documents = loader.load()
     
     page_count = len(documents)
-    if page_count > 500:
+    if page_count > 50:
         raise HTTPException(
             status_code=400,
-            detail=f"PDF has {page_count} pages. Maximum allowed is 500 pages.",
+            detail=f"PDF has {page_count} pages. Maximum allowed is 50 pages.",
         )
 
     splitter = RecursiveCharacterTextSplitter(
@@ -34,5 +34,4 @@ def ingest_pdf(pdf_path: str, pdf_id: str):
     )
 
     vector_store.add_documents(chunks)
-
     return
